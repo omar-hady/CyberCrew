@@ -51,7 +51,12 @@ summary: This session introduces essential front-end security concepts and
   highlights common vulnerabilities such as XSS, CSRF, CORS misconfigurations,
   and clickjacking. It provides a foundation for understanding client-side risks
   and applying secure development practices.
-materials: []
+materials:
+  - materialType: presentation
+    order: 100
+    name: Front-End Security – Session Slides
+    file: ""
+    url: https://filebin.net/9608e5uz5pgkk32j
 series: sample-learning-hub-course
 seriesParts: []
 ---
