@@ -1,0 +1,124 @@
+---
+import {
+  materialAction,
+  materialTypeLabel,
+  sortedMaterials,
+  type Resource,
+} from "../lib/resources";
+
+interface Props {
+  resource: Resource;
+}
+
+const { resource } = Astro.props;
+const materials = sortedMaterials(resource);
+---
+
+{
+  materials.length > 0 && (
+    <section class="materials" aria-labelledby="materials-heading">
+      <h2 id="materials-heading">Learning materials</h2>
+      <p class="lede muted">Downloads and references for this session.</p>
+      <ul class="list">
+        {materials.map((material) => {
+          const action = materialAction(material);
+          const typeLabel =
+            materialTypeLabel[material.materialType] ?? material.materialType;
+          return (
+            <li class="card panel">
+              <div class="top">
+                <span class="tag tag-accent">{typeLabel}</span>
+                {material.file ? (
+                  <span class="tag">Uploaded file</span>
+                ) : material.url ? (
+                  <span class="tag">External</span>
+                ) : null}
+              </div>
+              <h3>{material.name}</h3>
+              {material.description && <p>{material.description}</p>}
+              {action ? (
+                <a
+                  class="btn btn-secondary"
+                  href={action.href}
+                  target={action.external ? "_blank" : undefined}
+                  rel={action.external ? "noopener noreferrer" : undefined}
+                  download={!action.external ? true : undefined}
+                >
+                  {action.label}
+                  {action.external ? " ↗" : ""}
+                </a>
+              ) : (
+                <p class="muted missing">No file or link attached.</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .materials {
+    display: grid;
+    gap: 1rem;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  .lede {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 720px) {
+    .list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.1rem 1.15rem;
+    min-width: 0;
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--cc-text-muted);
+    font-size: 0.92rem;
+    flex: 1;
+  }
+
+  .btn {
+    align-self: start;
+    margin-top: 0.25rem;
+  }
+
+  .missing {
+    font-size: 0.85rem;
+  }
+</style>

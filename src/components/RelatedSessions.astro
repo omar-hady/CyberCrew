@@ -1,0 +1,51 @@
+---
+import ResourceCard from "./ResourceCard.astro";
+import type { Resource } from "../lib/resources";
+
+interface Props {
+  resources: Resource[];
+  trackLabels?: Record<string, string>;
+  heading?: string;
+}
+
+const {
+  resources,
+  trackLabels,
+  heading = "Related sessions",
+} = Astro.props;
+---
+
+{
+  resources.length > 0 && (
+    <section class="related" aria-labelledby="related-heading">
+      <h2 id="related-heading">{heading}</h2>
+      <div class="grid">
+        {resources.map((resource) => (
+          <ResourceCard resource={resource} trackLabels={trackLabels} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .related {
+    display: grid;
+    gap: 1rem;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  .grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

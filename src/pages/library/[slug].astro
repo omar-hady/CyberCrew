@@ -1,10 +1,21 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import YouTubeEmbed from "../../components/YouTubeEmbed.astro";
+import SessionSections from "../../components/SessionSections.astro";
+import LearningMaterials from "../../components/LearningMaterials.astro";
+import RelatedSessions from "../../components/RelatedSessions.astro";
+import SeriesPartsNav from "../../components/SeriesPartsNav.astro";
 import { getCollection, render } from "astro:content";
 import {
   difficultyLabel,
   getTrackLabels,
+  isCourseResource,
+  isVideoResource,
+  resolvePartNav,
+  resolveRelatedSessions,
+  resolveSeriesParts,
   resourceAction,
+  resourceDuration,
   resourceSlug,
   resolveTrackLabel,
   typeLabel,
@@ -29,11 +40,24 @@ const { resource } = Astro.props;
 const { Content } = await render(resource);
 const action = resourceAction(resource);
 const { data } = resource;
-const pathLabel = resolveTrackLabel(data.track, await getTrackLabels());
+const trackLabels = await getTrackLabels();
+const pathLabel = resolveTrackLabel(data.track, trackLabels);
+const duration = resourceDuration(resource);
+const isVideo = isVideoResource(resource);
+const isCourse = isCourseResource(resource);
+
+const related = await resolveRelatedSessions(resource);
+const partNav = isVideo || isCourse ? await resolvePartNav(resource) : null;
+const courseParts = isCourse ? await resolveSeriesParts(resource) : [];
+const seriesSiblings =
+  isVideo && partNav?.siblings.length ? partNav.siblings : [];
+
+const hasBody = Boolean(resource.body?.trim());
+const showLegacyLayout = !isVideo && !isCourse;
 
 const learningResourceLd = {
   "@context": "https://schema.org",
-  "@type": "LearningResource",
+  "@type": isVideo ? "VideoObject" : "LearningResource",
   name: data.title,
   description: data.description,
   learningResourceType: typeLabel[data.type],
@@ -42,64 +66,236 @@ const learningResourceLd = {
   keywords: data.tags.join(", "),
   isAccessibleForFree: true,
   ...(action ? { url: action.href } : {}),
+  ...(data.author ? { author: data.author } : {}),
+  ...(duration ? { timeRequired: duration } : {}),
 };
 ---
 
 <BaseLayout title={data.title} description={data.description}>
   <script type="application/ld+json" set:html={JSON.stringify(learningResourceLd)} />
-  <section class="page-hero">
-    <div class="container">
-      <p class="eyebrow">Resource</p>
-      <div class="tags">
-        <span class="tag tag-accent">{typeLabel[data.type]}</span>
-        <span class="tag">{difficultyLabel[data.difficulty]}</span>
-        <span class="tag">{pathLabel}</span>
-        {data.featured && <span class="tag">Featured</span>}
-      </div>
-      <h1>{data.title}</h1>
-      <p class="lede">{data.description}</p>
-      <div class="actions">
-        {
-          action && (
-            <a
-              class="btn"
-              href={action.href}
-              target={action.external ? "_blank" : undefined}
-              rel={action.external ? "noopener noreferrer" : undefined}
-            >
-              {action.label}
-              {action.external ? " ↗" : ""}
-            </a>
-          )
-        }
-        <a class="btn btn-secondary" href={`/library?track=${data.track}`}>
-          More in this track
-        </a>
-        <a class="btn btn-secondary" href="/library">Back to library</a>
-      </div>
-    </div>
-  </section>
 
-  <section class="section-sm">
-    <div class="container narrow">
-      <article class="panel body">
-        <Content />
-        {
-          data.tags.length > 0 && (
-            <div class="tag-row">
-              {data.tags.map((tag) => (
-                <span class="tag">{tag}</span>
-              ))}
+  {
+    showLegacyLayout ? (
+      <>
+        <section class="page-hero">
+          <div class="container">
+            <p class="eyebrow">Resource</p>
+            <div class="tags">
+              <span class="tag tag-accent">{typeLabel[data.type]}</span>
+              <span class="tag">{difficultyLabel[data.difficulty]}</span>
+              <span class="tag">{pathLabel}</span>
+              {data.featured && <span class="tag">Featured</span>}
             </div>
-          )
-        }
-        <p class="note muted">
-          Published {data.pubDate.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" })}.
-          External links open destinations outside CyberCrew — verify them before use in workshops.
-        </p>
-      </article>
-    </div>
-  </section>
+            <h1>{data.title}</h1>
+            <p class="lede">{data.description}</p>
+            <div class="actions">
+              {action && (
+                <a
+                  class="btn"
+                  href={action.href}
+                  target={action.external ? "_blank" : undefined}
+                  rel={action.external ? "noopener noreferrer" : undefined}
+                >
+                  {action.label}
+                  {action.external ? " ↗" : ""}
+                </a>
+              )}
+              <a class="btn btn-secondary" href={`/library?track=${data.track}`}>
+                More in this track
+              </a>
+              <a class="btn btn-secondary" href="/library">
+                Back to library
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-sm">
+          <div class="container narrow">
+            <article class="panel body">
+              <Content />
+              {data.tags.length > 0 && (
+                <div class="tag-row">
+                  {data.tags.map((tag) => (
+                    <span class="tag">{tag}</span>
+                  ))}
+                </div>
+              )}
+              <p class="note muted">
+                Published{" "}
+                {data.pubDate.toLocaleDateString("en-GB", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+                . External links open destinations outside CyberCrew — verify
+                them before use in workshops.
+              </p>
+            </article>
+          </div>
+        </section>
+      </>
+    ) : (
+      <>
+        <section class="page-hero session-hero">
+          <div class="container">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="/library">Library</a>
+              <span aria-hidden="true">/</span>
+              <a href={`/library?track=${data.track}`}>{pathLabel}</a>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{data.title}</span>
+            </nav>
+
+            <div class="tags">
+              <span class="tag tag-accent">{typeLabel[data.type]}</span>
+              {data.category && <span class="tag">{data.category}</span>}
+              <span class="tag">{pathLabel}</span>
+              <span class="tag">{difficultyLabel[data.difficulty]}</span>
+              {duration && <span class="tag">{duration}</span>}
+              {data.partNumber != null && (
+                <span class="tag">
+                  Part {String(data.partNumber).padStart(2, "0")}
+                </span>
+              )}
+              {data.featured && <span class="tag">Featured</span>}
+            </div>
+
+            <h1>{data.title}</h1>
+            <p class="lede">{data.description}</p>
+
+            <dl class="meta-row">
+              {data.author && (
+                <div>
+                  <dt>Instructor</dt>
+                  <dd>{data.author}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Published</dt>
+                <dd>
+                  {data.pubDate.toLocaleDateString("en-GB", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="actions">
+              {action && (
+                <a
+                  class="btn"
+                  href={action.href}
+                  target={action.external ? "_blank" : undefined}
+                  rel={action.external ? "noopener noreferrer" : undefined}
+                >
+                  {action.label}
+                  {action.external ? " ↗" : ""}
+                </a>
+              )}
+              <a class="btn btn-secondary" href="/library">
+                Back to library
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-sm">
+          <div class="container session-layout">
+            {isVideo && (
+              <YouTubeEmbed
+                youtubeUrl={data.youtubeUrl}
+                title={data.youtubeTitle ?? data.title}
+              />
+            )}
+
+            {isCourse && data.thumbnail && (
+              <div class="course-cover panel">
+                <img
+                  src={data.thumbnail}
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            )}
+
+            <article class="panel body session-body">
+              <SessionSections resource={resource} />
+
+              {hasBody && (
+                <section
+                  class="detailed"
+                  aria-labelledby="detailed-heading"
+                >
+                  <h2 id="detailed-heading">
+                    {isCourse ? "Course overview" : "Detailed session notes"}
+                  </h2>
+                  <div class="prose-body">
+                    <Content />
+                  </div>
+                </section>
+              )}
+
+              {!hasBody && !data.overview && isCourse && (
+                <p class="muted">
+                  Course overview will appear here once published in the CMS.
+                </p>
+              )}
+            </article>
+
+            {isCourse && (
+              <SeriesPartsNav parts={courseParts} seriesTitle={data.title} />
+            )}
+
+            {isVideo && seriesSiblings.length > 0 && (
+              <SeriesPartsNav
+                parts={seriesSiblings}
+                current={resource}
+                seriesTitle={partNav?.series?.data.title}
+              />
+            )}
+
+            {isVideo && (partNav?.previous || partNav?.next) && (
+              <div class="part-links">
+                {partNav?.previous ? (
+                  <a class="btn btn-secondary" href={`/library/${resourceSlug(partNav.previous)}`}>
+                    ← Previous: {partNav.previous.data.title}
+                  </a>
+                ) : (
+                  <span />
+                )}
+                {partNav?.next && (
+                  <a class="btn btn-secondary" href={`/library/${resourceSlug(partNav.next)}`}>
+                    Next: {partNav.next.data.title} →
+                  </a>
+                )}
+              </div>
+            )}
+
+            <LearningMaterials resource={resource} />
+
+            <RelatedSessions
+              resources={related}
+              trackLabels={trackLabels}
+            />
+
+            {data.tags.length > 0 && (
+              <div class="tag-row footer-tags">
+                {data.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      </>
+    )
+  }
 </BaseLayout>
 
 <style>
@@ -115,6 +311,11 @@ const learningResourceLd = {
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.35rem;
+  }
+
+  .actions .btn {
+    flex: 1 1 auto;
+    min-width: min(100%, 10rem);
   }
 
   .narrow {
@@ -173,9 +374,17 @@ const learningResourceLd = {
     color: var(--cc-accent);
   }
 
-  .actions .btn {
-    flex: 1 1 auto;
-    min-width: min(100%, 10rem);
+  .body :global(pre) {
+    overflow-x: auto;
+    padding: 0.9rem 1rem;
+    background: var(--cc-ink);
+    border: 1px solid var(--cc-line);
+    font-size: 0.85rem;
+  }
+
+  .body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
   }
 
   .tag-row {
@@ -190,5 +399,89 @@ const learningResourceLd = {
     font-size: 0.9rem;
     padding-top: 1rem;
     border-top: 1px solid var(--cc-line);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--cc-text-faint);
+  }
+
+  .breadcrumb a {
+    color: var(--cc-text-muted);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--cc-accent);
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    margin: 1.15rem 0 0;
+  }
+
+  .meta-row div {
+    margin: 0;
+  }
+
+  .meta-row dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cc-text-faint);
+  }
+
+  .meta-row dd {
+    margin: 0.2rem 0 0;
+    color: var(--cc-text);
+  }
+
+  .session-layout {
+    display: grid;
+    gap: 1.5rem;
+    width: min(100% - var(--gutter) * 2, 52rem);
+  }
+
+  .session-body {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .detailed h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1.2rem;
+  }
+
+  .course-cover {
+    padding: 0.75rem;
+    overflow: hidden;
+  }
+
+  .course-cover img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--cc-line);
+  }
+
+  .part-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .footer-tags {
+    margin-top: 0;
   }
 </style>

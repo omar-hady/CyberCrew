@@ -67,9 +67,17 @@ collections:
     slug: "{{slug}}"
     extension: md
     format: frontmatter
+    summary: "{{title}} — {{type}} / {{difficulty}}"
+    description: >-
+      Library entries power /library and /library/<slug>. Use Video Session for YouTube
+      lessons, Course for multi-part series hub pages, and keep legacy types for existing
+      PDFs/docs. Paste a YouTube URL only — the site builds the embed automatically.
     fields:
       - { label: Title, name: title, widget: string }
-      - { label: Description, name: description, widget: text }
+      - label: Short description
+        name: description
+        widget: text
+        hint: Shown on library cards and page headers.
       - label: Learning path
         name: track
         widget: relation
@@ -79,6 +87,11 @@ collections:
         display_fields: [title]
         options_length: 50
         hint: Tags the resource for library filters (uses the path’s slug/ID). New Learning Paths appear here automatically. To place a resource inside a path stage, also attach it under Learning Paths → Stages → Resources. Deleting a path does not delete library resources.
+      - label: Category
+        name: category
+        widget: string
+        required: false
+        hint: Optional display label (e.g. Front-End Security, SOC). Falls back to the learning path name on cards.
       - label: Difficulty
         name: difficulty
         widget: select
@@ -87,18 +100,32 @@ collections:
         name: type
         widget: select
         options:
+          - { label: Video Session, value: video }
+          - { label: Course / Series, value: course }
+          - { label: Article / Written Guide, value: article }
+          - { label: Practical Lab, value: lab }
+          - { label: Downloadable Resource, value: download }
           - { label: PDF, value: pdf }
           - { label: Documentation, value: documentation }
           - { label: External reference, value: external }
-          - { label: Lab, value: lab }
           - { label: Cheatsheet, value: cheatsheet }
-          - { label: Session materials, value: session }
+          - { label: Session materials (legacy), value: session }
+        hint: Choose Video Session for YouTube lessons. Course is a series hub that links to parts (no duplicated video embed).
       - { label: Tags, name: tags, widget: list, required: false }
+      - label: Estimated duration
+        name: duration
+        widget: string
+        required: false
+        hint: e.g. 90 min — shown on cards and session headers.
+      - label: Author / Instructor
+        name: author
+        widget: string
+        required: false
       - label: External URL
         name: url
         widget: string
         required: false
-        hint: Use for documentation/external links. Prefer https URLs.
+        hint: Use for documentation/external links (legacy single-link resources). Prefer https URLs.
       - label: File
         name: file
         widget: file
@@ -107,8 +134,8 @@ collections:
         # relative to the collection folder and writes under src/content/resources/.
         media_folder: /public/uploads/resources
         public_folder: /uploads/resources
-        hint: Uploaded files in a public repo are publicly downloadable.
-      - label: Thumbnail
+        hint: Uploaded files in a public repo are publicly downloadable. Prefer Learning materials below for multi-file sessions.
+      - label: Cover / Thumbnail
         name: thumbnail
         widget: image
         required: false
@@ -124,7 +151,157 @@ collections:
         format: YYYY-MM-DDTHH:mm:ss.SSSZ
         picker_utc: true
       - { label: Order / priority, name: order, widget: number, default: 100, value_type: int }
-      - { label: Body, name: body, widget: markdown, required: false }
+
+      # --- YouTube (Video Session) ---
+      - label: YouTube URL
+        name: youtubeUrl
+        widget: string
+        required: false
+        hint: Paste any standard YouTube, youtu.be, or Shorts URL. The site extracts the video ID and builds a privacy-enhanced embed. Do not paste iframe HTML.
+      - label: YouTube video title
+        name: youtubeTitle
+        widget: string
+        required: false
+        hint: Optional accessible iframe title; defaults to the resource title.
+      - label: Video duration
+        name: videoDuration
+        widget: string
+        required: false
+        hint: Optional. Prefer the Estimated duration field above when one value is enough.
+      - label: Part number
+        name: partNumber
+        widget: number
+        required: false
+        value_type: int
+        hint: For multi-part series (1, 2, 3…). Used for ordering and Part 01 labels.
+
+      # --- Structured learning content ---
+      - label: Session overview
+        name: overview
+        widget: text
+        required: false
+        hint: What this session covers and why it matters. Use blank lines between paragraphs.
+      - label: What you will learn
+        name: learningObjectives
+        widget: list
+        required: false
+        hint: One learning objective per item.
+      - label: Topics covered
+        name: topics
+        widget: list
+        required: false
+        hint: One topic per item (e.g. Cross-Site Scripting (XSS)).
+      - label: Key concepts
+        name: keyConcepts
+        widget: list
+        required: false
+      - label: Practical examples
+        name: practicalExamples
+        widget: text
+        required: false
+        hint: Short prose; blank lines create paragraphs. Put code-heavy notes in Detailed session notes below.
+      - label: Important notes
+        name: importantNotes
+        widget: text
+        required: false
+        hint: Safety, lab isolation, or caveats — shown as a callout.
+      - label: Summary
+        name: summary
+        widget: text
+        required: false
+
+      # --- Learning materials ---
+      - label: Learning materials
+        name: materials
+        widget: list
+        required: false
+        summary: "{{fields.name}} ({{fields.materialType}})"
+        hint: PDFs, slides, cheat sheets, source code, and external docs. Upload a file OR provide an external URL.
+        fields:
+          - { label: Material name, name: name, widget: string }
+          - { label: Short description, name: description, widget: text, required: false }
+          - label: Material type
+            name: materialType
+            widget: select
+            options:
+              - { label: PDF, value: pdf }
+              - { label: Presentation / Slides, value: presentation }
+              - { label: Cheat Sheet, value: cheatsheet }
+              - { label: Source Code, value: source-code }
+              - { label: Scripts, value: scripts }
+              - { label: Lab Files, value: lab-files }
+              - { label: External Documentation, value: external-docs }
+              - { label: Other, value: other }
+            default: other
+          - label: File upload
+            name: file
+            widget: file
+            required: false
+            media_folder: /public/uploads/resources
+            public_folder: /uploads/resources
+          - label: External URL
+            name: url
+            widget: string
+            required: false
+            hint: Use when the material lives off-site (docs, repos). Prefer https.
+          - label: Display order
+            name: order
+            widget: number
+            value_type: int
+            default: 100
+
+      # --- Related content ---
+      - label: Related sessions
+        name: relatedSessions
+        widget: relation
+        collection: resources
+        multiple: true
+        required: false
+        search_fields: [title, description]
+        value_field: "{{slug}}"
+        display_fields: ["{{title}} ({{type}})"]
+        hint: Other sessions or resources to suggest at the bottom of the page.
+      - label: Previous part
+        name: previousPart
+        widget: relation
+        collection: resources
+        required: false
+        search_fields: [title, description]
+        value_field: "{{slug}}"
+        display_fields: ["{{title}} ({{type}})"]
+      - label: Next part
+        name: nextPart
+        widget: relation
+        collection: resources
+        required: false
+        search_fields: [title, description]
+        value_field: "{{slug}}"
+        display_fields: ["{{title}} ({{type}})"]
+      - label: Parent course / series
+        name: series
+        widget: relation
+        collection: resources
+        required: false
+        search_fields: [title, description]
+        value_field: "{{slug}}"
+        display_fields: ["{{title}} ({{type}})"]
+        hint: Link this video session to its Course hub page (resource type Course).
+      - label: Series parts (Course only)
+        name: seriesParts
+        widget: relation
+        collection: resources
+        multiple: true
+        required: false
+        search_fields: [title, description]
+        value_field: "{{slug}}"
+        display_fields: ["{{title}} ({{type}})"]
+        hint: On Course entries, select the video sessions in the order learners should take them. Do not embed videos on the course page.
+
+      - label: Detailed session notes
+        name: body
+        widget: markdown
+        required: false
+        hint: Full explanation with headings, lists, code, and images. For video sessions this is the Detailed session notes section; for courses it is the Course overview.
 
   - name: announcements
     label: Announcements

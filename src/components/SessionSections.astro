@@ -1,0 +1,192 @@
+---
+import type { Resource } from "../lib/resources";
+
+interface Props {
+  resource: Resource;
+}
+
+const { resource } = Astro.props;
+const {
+  overview,
+  learningObjectives,
+  topics,
+  keyConcepts,
+  practicalExamples,
+  importantNotes,
+  summary,
+} = resource.data;
+
+const hasOverview = Boolean(overview?.trim());
+const hasObjectives = learningObjectives.length > 0;
+const hasTopics = topics.length > 0;
+const hasConcepts = keyConcepts.length > 0;
+const hasExamples = Boolean(practicalExamples?.trim());
+const hasNotes = Boolean(importantNotes?.trim());
+const hasSummary = Boolean(summary?.trim());
+
+const hasAny =
+  hasOverview ||
+  hasObjectives ||
+  hasTopics ||
+  hasConcepts ||
+  hasExamples ||
+  hasNotes ||
+  hasSummary;
+
+function paragraphs(text: string) {
+  return text
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+}
+---
+
+{
+  hasAny && (
+    <div class="sections">
+      {hasOverview && (
+        <section class="block" aria-labelledby="overview-heading">
+          <h2 id="overview-heading">Session overview</h2>
+          {paragraphs(overview!).map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+      )}
+
+      {hasObjectives && (
+        <section class="block" aria-labelledby="learn-heading">
+          <h2 id="learn-heading">What you will learn</h2>
+          <ul>
+            {learningObjectives.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {hasTopics && (
+        <section class="block" aria-labelledby="topics-heading">
+          <h2 id="topics-heading">Topics covered</h2>
+          <ul class="topics">
+            {topics.map((topic) => (
+              <li>
+                <span class="topic-mark" aria-hidden="true" />
+                {topic}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {hasConcepts && (
+        <section class="block" aria-labelledby="concepts-heading">
+          <h2 id="concepts-heading">Key concepts</h2>
+          <ul>
+            {keyConcepts.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {hasExamples && (
+        <section class="block" aria-labelledby="examples-heading">
+          <h2 id="examples-heading">Practical examples</h2>
+          {paragraphs(practicalExamples!).map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+      )}
+
+      {hasNotes && (
+        <section class="block callout" aria-labelledby="notes-heading">
+          <h2 id="notes-heading">Important notes</h2>
+          {paragraphs(importantNotes!).map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+      )}
+
+      {hasSummary && (
+        <section class="block" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">Summary</h2>
+          {paragraphs(summary!).map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .sections {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .block h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.2rem;
+  }
+
+  .block p {
+    margin: 0 0 0.85rem;
+    color: var(--cc-text-muted);
+  }
+
+  .block p:last-child {
+    margin-bottom: 0;
+  }
+
+  .block ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--cc-text-muted);
+  }
+
+  .block li + li {
+    margin-top: 0.4rem;
+  }
+
+  .topics {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  @media (min-width: 640px) {
+    .topics {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .topics li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    background: var(--cc-surface-2);
+    border: 1px solid var(--cc-line);
+    color: var(--cc-text);
+    font-size: 0.95rem;
+  }
+
+  .topic-mark {
+    flex: 0 0 auto;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: 0.45rem;
+    background: var(--cc-accent);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+  }
+
+  .callout {
+    padding: 1rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--cc-accent) 28%, var(--cc-line));
+    background: var(--cc-accent-soft);
+  }
+</style>

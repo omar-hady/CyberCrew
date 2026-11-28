@@ -1,0 +1,137 @@
+---
+import {
+  resourceHref,
+  resourceSlug,
+  type Resource,
+} from "../lib/resources";
+
+interface Props {
+  parts: Resource[];
+  current?: Resource;
+  seriesTitle?: string;
+}
+
+const { parts, current, seriesTitle } = Astro.props;
+const currentSlug = current ? resourceSlug(current) : "";
+---
+
+{
+  parts.length > 0 && (
+    <nav class="series panel" aria-labelledby="series-nav-heading">
+      <div class="head">
+        <p class="eyebrow" id="series-nav-heading">
+          {seriesTitle ? `${seriesTitle} — parts` : "Series parts"}
+        </p>
+      </div>
+      <ol class="parts">
+        {parts.map((part, index) => {
+          const slug = resourceSlug(part);
+          const isCurrent = slug === currentSlug;
+          const partLabel =
+            part.data.partNumber != null
+              ? `Part ${String(part.data.partNumber).padStart(2, "0")}`
+              : `Part ${String(index + 1).padStart(2, "0")}`;
+          return (
+            <li class:list={["part", { current: isCurrent }]}>
+              {isCurrent ? (
+                <span class="row" aria-current="page">
+                  <span class="num">{partLabel}</span>
+                  <span class="title">{part.data.title}</span>
+                  <span class="now">Current</span>
+                </span>
+              ) : (
+                <a class="row" href={resourceHref(part)}>
+                  <span class="num">{partLabel}</span>
+                  <span class="title">{part.data.title}</span>
+                  <span class="go" aria-hidden="true">
+                    View
+                  </span>
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .series {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+
+  .head {
+    margin-bottom: 0.85rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+  }
+
+  .parts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--cc-line);
+    background: var(--cc-surface-2);
+    text-decoration: none;
+    color: inherit;
+    transition:
+      border-color var(--duration) var(--ease-out),
+      background var(--duration) var(--ease-out);
+  }
+
+  a.row:hover {
+    border-color: color-mix(in srgb, var(--cc-accent) 32%, var(--cc-line));
+    background: var(--cc-surface-3);
+    color: inherit;
+  }
+
+  .current .row {
+    border-color: color-mix(in srgb, var(--cc-accent) 40%, var(--cc-line));
+    background: var(--cc-accent-soft);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cc-accent);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--cc-paper-bright);
+    min-width: 0;
+  }
+
+  .go,
+  .now {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .go {
+    color: var(--cc-accent);
+  }
+
+  .now {
+    color: var(--cc-text-muted);
+  }
+</style>

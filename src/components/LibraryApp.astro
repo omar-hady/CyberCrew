@@ -4,6 +4,7 @@ import ResourceCard from "./ResourceCard.astro";
 import {
   difficultyLabel,
   getTrackLabels,
+  resourceDuration,
   resourceHref,
   resourceSlug,
   typeLabel,
@@ -26,11 +27,13 @@ const payload = resources
       title: r.data.title,
       description: r.data.description,
       track: r.data.track,
+      category: r.data.category ?? "",
       difficulty: r.data.difficulty,
       type: r.data.type,
       tags: r.data.tags,
       featured: r.data.featured,
       thumbnail: r.data.thumbnail ?? "",
+      duration: resourceDuration(r) ?? "",
       pubDate: r.data.pubDate.toISOString(),
       order: r.data.order,
     };
@@ -135,20 +138,26 @@ const payload = resources
     title: string;
     description: string;
     track: string;
+    category: string;
     difficulty: string;
     type: string;
     tags: string[];
     featured: boolean;
     thumbnail: string;
+    duration: string;
     pubDate: string;
     order: number;
   };
 
   const typeLabel: Record<string, string> = {
+    video: "Video Session",
+    course: "Course",
+    article: "Article",
+    lab: "Lab",
+    download: "Download",
     pdf: "PDF",
     documentation: "Documentation",
     external: "External",
-    lab: "Lab",
     cheatsheet: "Cheatsheet",
     session: "Session",
   };
@@ -206,7 +215,13 @@ const payload = resources
       if (type && item.type !== type) return false;
       if (difficulty && item.difficulty !== difficulty) return false;
       if (!q) return true;
-      const hay = [item.title, item.description, item.tags.join(" "), trackLabel[item.track]]
+      const hay = [
+        item.title,
+        item.description,
+        item.category,
+        item.tags.join(" "),
+        trackLabel[item.track],
+      ]
         .join(" ")
         .toLowerCase();
       return hay.includes(q);
@@ -231,22 +246,31 @@ const payload = resources
     empty.hidden = list.length > 0;
     results.innerHTML = list
       .map((item) => {
+        const isVideo = item.type === "video";
+        const play = isVideo ? '<span class="play" aria-hidden="true"></span>' : "";
         const thumb = item.thumbnail
-          ? `<a class="thumb" href="${item.href}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(item.thumbnail)}" alt="" width="640" height="360" loading="lazy" decoding="async" /></a>`
+          ? `<a class="thumb" href="${item.href}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(item.thumbnail)}" alt="" width="640" height="360" loading="lazy" decoding="async" />${play}</a>`
+          : isVideo
+            ? `<a class="thumb thumb-empty" href="${item.href}" tabindex="-1" aria-hidden="true">${play}</a>`
+            : "";
+        const duration = item.duration
+          ? `<span class="tag">${escapeHtml(item.duration)}</span>`
           : "";
+        const footLabel = item.category || trackLabel[item.track] || item.track;
         return `
       <article class="resource-card panel">
         ${thumb}
         <div class="meta">
           <span class="tag tag-accent">${typeLabel[item.type] ?? item.type}</span>
           <span class="tag">${difficultyLabel[item.difficulty] ?? item.difficulty}</span>
+          ${duration}
           ${item.featured ? '<span class="tag">Featured</span>' : ""}
         </div>
         <h3><a href="${item.href}">${escapeHtml(item.title)}</a></h3>
         <p>${escapeHtml(item.description)}</p>
         <div class="foot">
-          <span>${trackLabel[item.track] ?? item.track}</span>
-          <span class="more" aria-hidden="true">View</span>
+          <span>${escapeHtml(footLabel)}</span>
+          <span class="more" aria-hidden="true">${isVideo ? "Watch" : "View"}</span>
         </div>
       </article>`;
       })
@@ -346,17 +370,49 @@ const payload = resources
   }
 
   .results :global(.thumb) {
+    position: relative;
     display: block;
     margin: -0.35rem -0.45rem 0.15rem;
     overflow: hidden;
     border: 1px solid var(--cc-line);
     aspect-ratio: 16 / 9;
+    background: var(--cc-surface-2);
   }
 
   .results :global(.thumb img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .results :global(.thumb-empty) {
+    display: grid;
+    place-items: center;
+  }
+
+  .results :global(.play) {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cc-ink) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cc-accent) 55%, var(--cc-line));
+    box-shadow: var(--shadow-soft);
+  }
+
+  .results :global(.play::before) {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 54%;
+    transform: translate(-50%, -50%);
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0.45rem 0 0.45rem 0.75rem;
+    border-color: transparent transparent transparent var(--cc-paper-bright);
   }
 
   .results :global(.meta) {

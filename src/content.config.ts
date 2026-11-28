@@ -2,6 +2,8 @@ import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 const difficulty = z.enum(["beginner", "intermediate", "advanced"]);
+
+/** Legacy types kept for existing entries; new learning-hub types added. */
 const resourceType = z.enum([
   "pdf",
   "documentation",
@@ -9,7 +11,23 @@ const resourceType = z.enum([
   "lab",
   "cheatsheet",
   "session",
+  "article",
+  "video",
+  "course",
+  "download",
 ]);
+
+const materialType = z.enum([
+  "pdf",
+  "presentation",
+  "cheatsheet",
+  "source-code",
+  "scripts",
+  "lab-files",
+  "external-docs",
+  "other",
+]);
+
 /** Resource library filter tag — usually a Learning Path slug; "general" is allowed. */
 const trackTag = z
   .string()
@@ -41,6 +59,47 @@ const stringList = z
   .optional()
   .transform((v) => v ?? []);
 
+/** Relation fields may be a single slug string or an array depending on widget config. */
+const slugList = z
+  .union([z.array(z.string()), z.string(), z.null()])
+  .optional()
+  .transform((v) => {
+    if (v == null) return [] as string[];
+    if (typeof v === "string") return v.trim() ? [v.trim()] : [];
+    return v.map((s) => s.trim()).filter(Boolean);
+  });
+
+const optionalSlug = z
+  .union([z.string(), z.null()])
+  .optional()
+  .transform((v) => {
+    if (v == null || !String(v).trim()) return undefined;
+    return String(v).trim();
+  });
+
+const optionalNumber = z
+  .union([z.number(), z.string(), z.null()])
+  .optional()
+  .transform((v) => {
+    if (v == null || v === "") return undefined;
+    const n = typeof v === "number" ? v : Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  });
+
+const materialItem = z.object({
+  name: z.string(),
+  description: optionalString,
+  materialType: materialType.default("other"),
+  file: optionalString,
+  url: optionalString,
+  order: z.number().default(100),
+});
+
+const materialsList = z
+  .union([z.array(materialItem), z.null()])
+  .optional()
+  .transform((v) => v ?? []);
+
 const stageSuggestion = z.object({
   title: z.string(),
   url: optionalString,
@@ -61,14 +120,43 @@ const resources = defineCollection({
     track: trackTag,
     difficulty: difficulty,
     type: resourceType,
+    category: optionalString,
     tags: stringList,
     url: optionalString,
     file: optionalString,
     thumbnail: optionalString,
+    duration: optionalString,
+    author: optionalString,
     featured: z.boolean().default(false),
     published: z.boolean().default(true),
     pubDate: z.coerce.date(),
     order: z.number().default(100),
+
+    // YouTube (video sessions) — paste URL only; ID derived at render time.
+    youtubeUrl: optionalString,
+    youtubeTitle: optionalString,
+    videoDuration: optionalString,
+    partNumber: optionalNumber,
+
+    // Structured learning content
+    overview: optionalString,
+    learningObjectives: stringList,
+    topics: stringList,
+    keyConcepts: stringList,
+    practicalExamples: optionalString,
+    importantNotes: optionalString,
+    summary: optionalString,
+
+    // Downloadable / linked materials
+    materials: materialsList,
+
+    // Related content (resource slugs)
+    relatedSessions: slugList,
+    previousPart: optionalSlug,
+    nextPart: optionalSlug,
+    series: optionalSlug,
+    /** Course entries: ordered lesson resource slugs. */
+    seriesParts: slugList,
   }),
 });
 
