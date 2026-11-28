@@ -15,7 +15,7 @@ tags:
   - Web Security Application Security
 duration: 27 min
 author: CyberCrew, Adam Ahmed
-thumbnail: https://ibb.co/ZQ9z195
+thumbnail: https://drive.google.com/drive-viewer/AKGpihYiWT299auqZvFlC1cz8ioWHF90xGlmgpDZN5L96WV-HiAahDWxSNJlsenC47uO7LAo_e-vpo9G_fXlvXjxvjvoXnMvufyLtH4=w1919-h1090-rw-v1?auditContext=forDisplay
 featured: false
 published: true
 pubDate: 2026-11-28T10:14:00.000Z
@@ -36,9 +36,15 @@ learningObjectives:
     techniques. Apply basic security practices when developing front-end
     applications.
 topics:
-  - Front-End Web Security Fundamentals Cross-Site Scripting (XSS) Cross-Site
-    Request Forgery (CSRF) Cross-Origin Resource Sharing (CORS) Clickjacking
-    Client-Side Security Web Application Security Practices
+  - Front-End
+  - ""
+  - Web Security Fundamentals
+  - Cross-Site Scripting (XSS)
+  - Cross-Site Request Forgery (CSRF)
+  - Cross-Origin Resource Sharing (CORS)
+  - Clickjacking
+  - Client-Side Security
+  - Web Application Security Practices
 keyConcepts:
   - Client-Side Security Input Validation Output Encoding Same-Origin Policy
     Cross-Origin Resource Sharing Anti-CSRF Tokens Content Security Policy
@@ -53,10 +59,10 @@ summary: This session introduces essential front-end security concepts and
   and applying secure development practices.
 materials:
   - materialType: presentation
-    order: 100
+    order: 1
     name: Front-End Security – Session Slides
     file: ""
-    url: https://filebin.net/9608e5uz5pgkk32j
+    url: https://docs.google.com/presentation/d/14uJWtn-v-BpLpMd-cpcBw6FSLHSCdarR/edit?slide=id.p1#slide=id.p1
 series: sample-learning-hub-course
 seriesParts: []
 ---
