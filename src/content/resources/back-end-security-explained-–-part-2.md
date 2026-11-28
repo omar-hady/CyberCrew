@@ -20,7 +20,7 @@ tags:
   - Node.js Security
   - Web Security
 duration: 39 min
-author: CyberCrew, Adam Ahmed
+author: CyberCrew, Mohamed Ahmed
 thumbnail: /uploads/resources/85ca5207-62c3-4308-b2e8-4f6e29cae054.png
 featured: false
 published: true
