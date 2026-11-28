@@ -66,6 +66,7 @@ materials:
     url: https://docs.google.com/presentation/d/14uJWtn-v-BpLpMd-cpcBw6FSLHSCdarR/edit?slide=id.p1#slide=id.p1
 relatedSessions:
   - back-end-security-explained-–-part-2
+  - backend-fundamentals-web-security-–-part-1
 nextPart: backend-fundamentals-web-security-–-part-1
 series: sample-learning-hub-course
 seriesParts: []
