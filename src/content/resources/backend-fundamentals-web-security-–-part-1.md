@@ -77,6 +77,7 @@ materials:
 relatedSessions:
   - front-end-security-explained
 previousPart: front-end-security-explained
+nextPart: back-end-security-explained-–-part-2
 series: sample-learning-hub-course
 seriesParts: []
 ---
