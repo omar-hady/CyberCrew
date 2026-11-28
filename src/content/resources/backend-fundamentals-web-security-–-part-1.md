@@ -75,7 +75,7 @@ materials:
     file: ""
     url: https://docs.google.com/presentation/d/1yq12hPnExxHAyIzBlbq3lUr2fLSIyrZ2/edit?usp=drive_web&ouid=108088508258041442312&rtpof=true
 relatedSessions:
-  - front-end-security-explained
+  - back-end-security-explained-–-part-2
 previousPart: front-end-security-explained
 nextPart: back-end-security-explained-–-part-2
 series: sample-learning-hub-course
