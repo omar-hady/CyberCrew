@@ -15,6 +15,7 @@ tags:
   - Web Security Application Security
 duration: 27 min
 author: CyberCrew, Adam Ahmed
+thumbnail: https://ibb.co/ZQ9z195
 featured: false
 published: true
 pubDate: 2026-11-28T10:14:00.000Z
