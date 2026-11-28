@@ -23,6 +23,7 @@ published: true
 pubDate: 2026-11-28T00:00:00.000Z
 order: 900
 youtubeUrl: ""
+partNumber: 3
 overview: >-
   Web applications rely on multiple components working together, and each layer
   comes with its own security challenges.
