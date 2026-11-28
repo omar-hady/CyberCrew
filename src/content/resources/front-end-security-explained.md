@@ -15,7 +15,7 @@ tags:
   - Web Security Application Security
 duration: 27 min
 author: CyberCrew, Adam Ahmed
-thumbnail: https://drive.google.com/drive-viewer/AKGpihYiWT299auqZvFlC1cz8ioWHF90xGlmgpDZN5L96WV-HiAahDWxSNJlsenC47uO7LAo_e-vpo9G_fXlvXjxvjvoXnMvufyLtH4=w1919-h1090-rw-v1?auditContext=forDisplay
+thumbnail: /uploads/resources/front-end-security.png
 featured: false
 published: true
 pubDate: 2026-11-28T10:14:00.000Z
