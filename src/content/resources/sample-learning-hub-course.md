@@ -64,5 +64,7 @@ summary: >-
 
   This knowledge provides a starting point for exploring more advanced areas of cybersecurity, including Web Penetration Testing, Application Security, and Secure Development.
 materials: []
+relatedSessions:
+  - front-end-security-explained
 seriesParts: []
 ---
