@@ -100,7 +100,7 @@ materials:
     url: https://docs.google.com/presentation/d/1yq12hPnExxHAyIzBlbq3lUr2fLSIyrZ2/edit?usp=drive_web&ouid=108088508258041442312&rtpof=true
 relatedSessions:
   - front-end-security-explained
-previousPart: backend-fundamentals-web-security-–-part-1
+previousPart: backend-fundamentals-web-security-part-1
 series: sample-learning-hub-course
 seriesParts: []
 ---

@@ -67,11 +67,11 @@ summary: >-
 materials: []
 relatedSessions:
   - front-end-security-explained
-  - back-end-security-explained-–-part-2
-  - backend-fundamentals-web-security-–-part-1
+  - back-end-security-explained-part-2
+  - backend-fundamentals-web-security-part-1
 nextPart: ""
 seriesParts:
   - front-end-security-explained
-  - backend-fundamentals-web-security-–-part-1
-  - back-end-security-explained-–-part-2
+  - backend-fundamentals-web-security-part-1
+  - back-end-security-explained-part-2
 ---
