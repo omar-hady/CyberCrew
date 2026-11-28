@@ -22,11 +22,11 @@ thumbnail: /uploads/resources/cybercrew_backend_part1_thumbnail_v2.png
 featured: false
 published: true
 pubDate: 2026-11-28T10:14:00.000Z
-order: 100
+order: 101
 youtubeUrl: https://www.youtube.com/watch?v=qIIM2oHJ_6U
 youtubeTitle: Backend Fundamentals & Web Security (Part 1)
 videoDuration: 18:57
-partNumber: 1
+partNumber: 2
 overview: >-
   This session introduces the fundamental concepts of backend development and
   explains how modern web applications communicate with servers and manage data.
