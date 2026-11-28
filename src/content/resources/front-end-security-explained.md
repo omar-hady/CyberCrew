@@ -22,6 +22,7 @@ pubDate: 2026-11-28T10:14:00.000Z
 order: 100
 youtubeUrl: https://www.youtube.com/watch?v=BgKFiscyLr4
 videoDuration: 27:36
+partNumber: 1
 overview: >-
   This session introduces front-end web security and explains common
   vulnerabilities that affect modern web applications.
@@ -63,6 +64,9 @@ materials:
     name: Front-End Security – Session Slides
     file: ""
     url: https://docs.google.com/presentation/d/14uJWtn-v-BpLpMd-cpcBw6FSLHSCdarR/edit?slide=id.p1#slide=id.p1
+relatedSessions:
+  - back-end-security-explained-–-part-2
+nextPart: backend-fundamentals-web-security-–-part-1
 series: sample-learning-hub-course
 seriesParts: []
 ---
